@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Our New Year Island — Made Just for Us</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Kalam:wght@400;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-WUdxsXPf.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-SoN4nfBY.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" role="img" aria-label="Interactive 3D New Year Island. Drag to look around, click ground or use WASD keys to walk, press E to interact."></canvas>
+
+    <!-- Landing Gate Overlay (split top title + bottom dock matching real game frame_01!) -->
+    <div id="landing-gate" class="ay-gate">
+      <div class="gate-hero">
+        <p id="gate-names" class="ay-names ay-legible">Shubham and My Love</p>
+        <h1 class="ay-display ay-title ay-legible">Our New Year Island</h1>
+        <p id="gate-subtitle" class="ay-sub ay-legible">The last night of 2026, made for you</p>
+      </div>
+
+      <div class="gate-dock">
+        <div class="gate-actions">
+          <div class="ay-you">
+            <span class="ay-legible">Playing as</span>
+            <div id="role-toggle" class="ay-seg ay-glass" role="radiogroup" aria-label="Playing as">
+              <button type="button" role="radio" aria-checked="true" data-role="A">A</button>
+              <button type="button" role="radio" aria-checked="false" data-role="B">B</button>
+            </div>
+          </div>
+
+          <button id="play-btn" class="ay-btn ay-go" type="button">
+            <span class="btn-label">Lighting the lanterns…</span>
+          </button>
+        </div>
+        <div class="gate-links">
+          <button id="gate-customize-btn" class="ay-later ay-legible" type="button">Customize names, photos &amp; letter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cinematic Intro Letterbox -->
+    <div id="intro-overlay" class="hidden">
+      <div id="intro-title" class="intro-title ay-display ay-legible"></div>
+      <div class="intro-skip">Tap anywhere to skip</div>
+    </div>
+
+    <!-- Screen Dip / Fade Transition -->
+    <div id="screen-dip"></div>
+
+    <!-- HUD (faithful to AlwaysYou New Year Island!) -->
+    <div id="hud" class="hidden">
+      <!-- Top Left: Stacked Task Bars with Progress Tracks -->
+      <ul id="task-stack" class="ay-tasks">
+        <li id="task-main" class="ay-task" data-main="true">
+          <span class="ay-task-i" id="beat-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 14.8 9 21 9.8 16.5 14 17.6 20.5 12 17.2 6.4 20.5 7.5 14 3 9.8 9.2 9 12 3"/></svg></span>
+          <span class="ay-task-body">
+            <span class="ay-task-row">
+              <strong id="beat-label">Enter the island</strong>
+              <em id="beat-prog">0/1</em>
+            </span>
+            <span class="ay-task-bar"><i id="beat-fill" style="width:0%"></i></span>
+          </span>
+        </li>
+        <li class="ay-task" id="task-rides">
+          <span class="ay-task-i"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0-6 6c0 4 6 8 6 8s6-4 6-8a6 6 0 0 0-6-6z"/><path d="M10 17h4l-1 4h-2l-1-4z"/></svg></span>
+          <span class="ay-task-body">
+            <span class="ay-task-row">
+              <strong>Try both rides</strong>
+              <em id="rides-prog">0/2</em>
+            </span>
+            <span class="ay-task-bar"><i id="rides-fill" style="width:0%"></i></span>
+          </span>
+        </li>
+        <li class="ay-task" id="task-party">
+          <span class="ay-task-i"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/></svg></span>
+          <span class="ay-task-body">
+            <span class="ay-task-row">
+              <strong>Party moments</strong>
+              <em id="party-prog">0/4</em>
+            </span>
+            <span class="ay-task-bar"><i id="party-fill" style="width:0%"></i></span>
+          </span>
+        </li>
+      </ul>
+
+      <!-- Top Right: Icon Cluster + Live Circular Mini-Map -->
+      <div class="hud-top-right">
+        <div class="hud-btn-bar">
+          <button id="btn-quests" class="ay-icon ay-glass" type="button" title="All Quests &amp; Progress" aria-label="Open quests checklist">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span>
+            <span id="quest-badge" class="badge hidden" aria-hidden="true">0</span>
+          </button>
+          <button id="btn-snap" class="ay-icon ay-glass" type="button" title="Take Snapshot Photo" aria-label="Take snapshot photo">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4l2-2h4l2 2h4v11H4z"/><circle cx="12" cy="13" r="3"/></svg></span>
+          </button>
+          <button id="btn-audio" class="ay-icon ay-glass" type="button" title="Toggle Sound" aria-label="Toggle sound" aria-pressed="false">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span>
+          </button>
+          <button id="btn-customize" class="ay-icon ay-glass" type="button" title="Customize Names, Photos &amp; Letter" aria-label="Customize names, photos and letter">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2 3.5-.1-.1a1.6 1.6 0 0 0-1.9-.3l-.1.1-.6 1.4h-4l-.6-1.4a1.6 1.6 0 0 0-2-.4l-2-3.5a1.6 1.6 0 0 0 .3-1.9L5.4 13H4v-4h1.4l.8-1.5a1.6 1.6 0 0 0-.3-1.9l2-3.5.1.1a1.6 1.6 0 0 0 1.9.3l.6-1.4h4l.6 1.4a1.6 1.6 0 0 0 2 .3l2 3.5a1.6 1.6 0 0 0-.3 1.9l.8 1.5H20v4h-1.4z" transform="scale(0.85) translate(2 2)"/></svg></span>
+          </button>
+        </div>
+        <button id="minimap-btn" class="ay-minimap" type="button" title="Open full map (M)" aria-label="Open island map">
+          <canvas id="minimap-canvas" width="160" height="160" aria-hidden="true"></canvas>
+        </button>
+      </div>
+
+      <!-- Right Floating Vertical Tool Buttons -->
+      <div class="hud-side-tools">
+        <button id="btn-love" class="ay-icon ay-glass" type="button" title="Send love hearts" aria-label="Send love hearts">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7-4.5-9-9.1C1.4 7.7 3.7 4.5 7 4.5c2 0 3.7 1.1 5 2.7 1.3-1.6 3-2.7 5-2.7 3.3 0 5.6 3.2 4 6.9-2 4.6-9 9.1-9 9.1z"/></svg></span>
+          <span id="love-badge" class="badge love-badge" aria-hidden="true">0</span>
+        </button>
+        <button id="btn-sparkler" class="ay-icon ay-glass" type="button" title="Light a sparkler (F)" aria-label="Toggle sparkler" aria-pressed="false">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></span>
+        </button>
+        <button id="btn-carry" class="ay-icon ay-glass" type="button" title="Carry partner (C)" aria-label="Toggle carry partner" aria-pressed="false">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="2.5"/><circle cx="16" cy="8" r="2.2"/><path d="M4 19v-2a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2M15 13h2a3 3 0 0 1 3 3v3"/></svg></span>
+        </button>
+      </div>
+
+      <!-- Floating Quote Toast -->
+      <div id="quote-toast" class="quote-toast hidden"></div>
+
+      <!-- Sky Banner (for midnight & sky desk) -->
+      <div id="sky-banner" class="sky-banner ay-display hidden"></div>
+
+      <!-- Countdown Overlay (Midnight) -->
+      <div id="countdown-overlay" class="countdown-overlay ay-display hidden">10</div>
+
+      <!-- Partner Thought Bubble -->
+      <div id="thought-bubble" class="thought-bubble ay-glass hidden"></div>
+
+      <!-- Distance Badge (Left) -->
+      <div id="dist-pill" class="dist-pill ay-legible hidden">
+        <span class="dist-gem">✦</span>
+        <strong id="dist-val">12 m</strong>
+      </div>
+
+      <!-- Bottom-Right Golden Action Button (matches AlwaysYou!) -->
+      <button id="action-prompt" class="ay-action hidden" type="button">
+        <span id="action-label" class="ay-action-lbl ay-legible">Interact</span>
+        <span id="action-icon" class="ay-action-orb">✨</span>
+      </button>
+
+      <!-- Cutscene Skip / Stop Pill -->
+      <button id="scene-pill" class="ay-scene-pill hidden" type="button">Skip</button>
+
+      <!-- Bottom Dialogue Box -->
+      <button id="dialogue-box" class="ay-speech ay-legible hidden" type="button" aria-live="polite">
+        <strong id="dialogue-who"></strong>
+        <span id="dialogue-text"></span>
+      </button>
+
+      <!-- Desktop Control Hint -->
+      <div id="controls-hint" class="controls-hint ay-legible">
+        WASD / Arrows or click ground to walk · Drag to look · E to interact · F sparkler · C carry · M map
+      </div>
+
+      <!-- Touch Joystick -->
+      <div id="joystick-zone" class="joystick-zone">
+        <div id="joystick-base" class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Root -->
+    <div id="modal-root" class="ay-modal hidden" role="dialog" aria-modal="true">
+      <div id="modal-card" class="ay-card"></div>
+    </div>
+  </div>
+</body>
+</html>
